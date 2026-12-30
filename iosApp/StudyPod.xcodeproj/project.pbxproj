@@ -1,0 +1,611 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		212893D4A2398DF3FC1C995B /* LockStore.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = 57F8EE9341D90F3B08B579CD /* LockStore.swift */;
+		};
+		731E01EA97709C33655DAA1D /* LockStore.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = 57F8EE9341D90F3B08B579CD /* LockStore.swift */;
+		};
+		8EE71510581945E54BE9CBC2 /* LockStore.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = 57F8EE9341D90F3B08B579CD /* LockStore.swift */;
+		};
+		A0471F3A968E8CBD6AE2CB79 /* StudyPodShield.appex in Embed Foundation Extensions */ = {
+			isa = PBXBuildFile;
+			fileRef = B638D4B78290AC98C7486018 /* StudyPodShield.appex */;
+			settings = {
+				ATTRIBUTES = (
+					RemoveHeadersOnCopy,
+				);
+			};
+		};
+		B47E7530E506D31A64D09223 /* StudyPodMonitor.appex in Embed Foundation Extensions */ = {
+			isa = PBXBuildFile;
+			fileRef = C39A60E98820C4F0750F0C36 /* StudyPodMonitor.appex */;
+			settings = {
+				ATTRIBUTES = (
+					RemoveHeadersOnCopy,
+				);
+			};
+		};
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		593BE4C1A1F1F23443FA4613 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 98F54143AB4E86B28C3AFEE0 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 536214C1B1FE029D0F20729A;
+			remoteInfo = StudyPodMonitor;
+		};
+		BD16CF68232FD781A9FD2A7E /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 98F54143AB4E86B28C3AFEE0 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = D24E9645158405CB39717BD3;
+			remoteInfo = StudyPodShield;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		325D986182A304ADC5DAF81D /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				B47E7530E506D31A64D09223 /* StudyPodMonitor.appex in Embed Foundation Extensions */,
+				A0471F3A968E8CBD6AE2CB79 /* StudyPodShield.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		1D646F0A21A730469CD3AD14 /* Monitor-Info.plist */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.xml;
+			path = "Monitor-Info.plist";
+			sourceTree = "<group>";
+		};
+		37A89355C23FAC0741E8BCA5 /* StudyPod.entitlements */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.entitlements;
+			path = StudyPod.entitlements;
+			sourceTree = "<group>";
+		};
+		49434783AB3CD3FF10A58AE4 /* StudyPod-Info.plist */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.xml;
+			path = "StudyPod-Info.plist";
+			sourceTree = "<group>";
+		};
+		4A8269E19703569833D12EAC /* Shield-Info.plist */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.xml;
+			path = "Shield-Info.plist";
+			sourceTree = "<group>";
+		};
+		57F8EE9341D90F3B08B579CD /* LockStore.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = LockStore.swift;
+			sourceTree = "<group>";
+		};
+		9152F5F3EB21680C9B9022DB /* StudyPod.app */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.application;
+			includeInIndex = 0;
+			path = StudyPod.app;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		A8EF5353DE1469D55554068F /* Signing.xcconfig */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.xcconfig;
+			path = Signing.xcconfig;
+			sourceTree = "<group>";
+		};
+		B638D4B78290AC98C7486018 /* StudyPodShield.appex */ = {
+			isa = PBXFileReference;
+			explicitFileType = "wrapper.app-extension";
+			includeInIndex = 0;
+			path = StudyPodShield.appex;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		C39A60E98820C4F0750F0C36 /* StudyPodMonitor.appex */ = {
+			isa = PBXFileReference;
+			explicitFileType = "wrapper.app-extension";
+			includeInIndex = 0;
+			path = StudyPodMonitor.appex;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		1ADF0C12EB36736FB6F080F7 /* StudyPod */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = StudyPod;
+			sourceTree = "<group>";
+		};
+		9E54C317637F666BEB1EDEF7 /* Monitor */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Monitor;
+			sourceTree = "<group>";
+		};
+		F9FC545FF36525BEE8CC619C /* Shield */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shield;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		2D208E99BBD43A4AE2831317 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		86F57F0A4A73D3165F5F4E8F /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A3D3F91183CFFEFB709D6163 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		4AD74E790D77F8EBFB28F548 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				9152F5F3EB21680C9B9022DB /* StudyPod.app */,
+				C39A60E98820C4F0750F0C36 /* StudyPodMonitor.appex */,
+				B638D4B78290AC98C7486018 /* StudyPodShield.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		B02228797D448E0209FEE66E /* Common */ = {
+			isa = PBXGroup;
+			children = (
+				57F8EE9341D90F3B08B579CD /* LockStore.swift */,
+			);
+			path = Common;
+			sourceTree = "<group>";
+		};
+		E242BFCAA061FF298A7DAF22 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				A8EF5353DE1469D55554068F /* Signing.xcconfig */,
+				49434783AB3CD3FF10A58AE4 /* StudyPod-Info.plist */,
+				1D646F0A21A730469CD3AD14 /* Monitor-Info.plist */,
+				4A8269E19703569833D12EAC /* Shield-Info.plist */,
+				37A89355C23FAC0741E8BCA5 /* StudyPod.entitlements */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+		E7DD26D40D1C49A5D4FC4749 /* Main */ = {
+			isa = PBXGroup;
+			children = (
+				1ADF0C12EB36736FB6F080F7 /* StudyPod */,
+				9E54C317637F666BEB1EDEF7 /* Monitor */,
+				F9FC545FF36525BEE8CC619C /* Shield */,
+				B02228797D448E0209FEE66E /* Common */,
+				E242BFCAA061FF298A7DAF22 /* Config */,
+				4AD74E790D77F8EBFB28F548 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		173FEB50ADBA89A6C8F193E1 /* StudyPod */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FC5D7F5E8ED99501BF438497 /* Build configuration list for PBXNativeTarget "StudyPod" */;
+			buildPhases = (
+				09D7511C55215F7C40E409C5 /* Compile Kotlin Framework */,
+				7CFA82BB27C1F62DBCFD6466 /* Sources */,
+				A3D3F91183CFFEFB709D6163 /* Frameworks */,
+				4FAA3DEA744199A508F63317 /* Resources */,
+				325D986182A304ADC5DAF81D /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				73D40173EE049C5A0881A06C /* PBXTargetDependency */,
+				AF1B759BAF1B32E4C7FE4482 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				1ADF0C12EB36736FB6F080F7 /* StudyPod */,
+			);
+			name = StudyPod;
+			productName = StudyPod;
+			productReference = 9152F5F3EB21680C9B9022DB /* StudyPod.app */;
+			productType = "com.apple.product-type.application";
+		};
+		536214C1B1FE029D0F20729A /* StudyPodMonitor */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 73D77CA00611D66EB50B5E0B /* Build configuration list for PBXNativeTarget "StudyPodMonitor" */;
+			buildPhases = (
+				3F8475317E9182EBA3251332 /* Sources */,
+				86F57F0A4A73D3165F5F4E8F /* Frameworks */,
+				CE4899B484A783EF3BEE2979 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				9E54C317637F666BEB1EDEF7 /* Monitor */,
+			);
+			name = StudyPodMonitor;
+			productName = StudyPodMonitor;
+			productReference = C39A60E98820C4F0750F0C36 /* StudyPodMonitor.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		D24E9645158405CB39717BD3 /* StudyPodShield */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 013B9722C73E160EBA617DE7 /* Build configuration list for PBXNativeTarget "StudyPodShield" */;
+			buildPhases = (
+				DE176B679B3C5C81DC32626A /* Sources */,
+				2D208E99BBD43A4AE2831317 /* Frameworks */,
+				752D792A797DF0F2D9674F53 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				F9FC545FF36525BEE8CC619C /* Shield */,
+			);
+			name = StudyPodShield;
+			productName = StudyPodShield;
+			productReference = B638D4B78290AC98C7486018 /* StudyPodShield.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		98F54143AB4E86B28C3AFEE0 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 1600;
+			};
+			buildConfigurationList = 5636BA33F8A7B513012B9728 /* Build configuration list for PBXProject "StudyPod" */;
+			developmentRegion = vi;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				vi,
+				en,
+				Base,
+			);
+			mainGroup = E7DD26D40D1C49A5D4FC4749 /* Main */;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 4AD74E790D77F8EBFB28F548 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				173FEB50ADBA89A6C8F193E1 /* StudyPod */,
+				536214C1B1FE029D0F20729A /* StudyPodMonitor */,
+				D24E9645158405CB39717BD3 /* StudyPodShield */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		4FAA3DEA744199A508F63317 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		752D792A797DF0F2D9674F53 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CE4899B484A783EF3BEE2979 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		09D7511C55215F7C40E409C5 /* Compile Kotlin Framework */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+			);
+			name = "Compile Kotlin Framework";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "cd \"$SRCROOT/..\"\nsh ./gradlew :shared:embedAndSignAppleFrameworkForXcode\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		3F8475317E9182EBA3251332 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				731E01EA97709C33655DAA1D /* LockStore.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7CFA82BB27C1F62DBCFD6466 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				212893D4A2398DF3FC1C995B /* LockStore.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DE176B679B3C5C81DC32626A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8EE71510581945E54BE9CBC2 /* LockStore.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		73D40173EE049C5A0881A06C /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 536214C1B1FE029D0F20729A /* StudyPodMonitor */;
+			targetProxy = 593BE4C1A1F1F23443FA4613 /* PBXContainerItemProxy */;
+		};
+		AF1B759BAF1B32E4C7FE4482 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = D24E9645158405CB39717BD3 /* StudyPodShield */;
+			targetProxy = BD16CF68232FD781A9FD2A7E /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		0521DE1DC61DB19B2A8120D7 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Config/StudyPod.entitlements;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)",
+				);
+				INFOPLIST_FILE = "Config/StudyPod-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-framework",
+					Shared,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_ID)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Release;
+		};
+		1F7C212B9C343048D51BBC7D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Config/StudyPod.entitlements;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)",
+				);
+				INFOPLIST_FILE = "Config/StudyPod-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-framework",
+					Shared,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_ID)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Debug;
+		};
+		29F7508E5FF2E73641ED7347 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Config/StudyPod.entitlements;
+				INFOPLIST_FILE = "Config/Monitor-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_ID).monitor";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		4F4920ACAA5ADFC1599796FD /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Config/StudyPod.entitlements;
+				INFOPLIST_FILE = "Config/Shield-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_ID).shield";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+		51488B3406B1D05A6A38AC69 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Config/StudyPod.entitlements;
+				INFOPLIST_FILE = "Config/Shield-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_ID).shield";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		532093ED90609C9B81EC17D4 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A8EF5353DE1469D55554068F /* Signing.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
+				GENERATE_INFOPLIST_FILE = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.4;
+				MARKETING_VERSION = 1.0;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		6153195505CF324C029CE3E8 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Config/StudyPod.entitlements;
+				INFOPLIST_FILE = "Config/Monitor-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_ID).monitor";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+		86531CBEB1CD55ACC5B3BA27 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A8EF5353DE1469D55554068F /* Signing.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GENERATE_INFOPLIST_FILE = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.4;
+				MARKETING_VERSION = 1.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		013B9722C73E160EBA617DE7 /* Build configuration list for PBXNativeTarget "StudyPodShield" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				51488B3406B1D05A6A38AC69 /* Debug */,
+				4F4920ACAA5ADFC1599796FD /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		5636BA33F8A7B513012B9728 /* Build configuration list for PBXProject "StudyPod" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				86531CBEB1CD55ACC5B3BA27 /* Debug */,
+				532093ED90609C9B81EC17D4 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		73D77CA00611D66EB50B5E0B /* Build configuration list for PBXNativeTarget "StudyPodMonitor" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				29F7508E5FF2E73641ED7347 /* Debug */,
+				6153195505CF324C029CE3E8 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		FC5D7F5E8ED99501BF438497 /* Build configuration list for PBXNativeTarget "StudyPod" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1F7C212B9C343048D51BBC7D /* Debug */,
+				0521DE1DC61DB19B2A8120D7 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 98F54143AB4E86B28C3AFEE0 /* Project object */;
+}

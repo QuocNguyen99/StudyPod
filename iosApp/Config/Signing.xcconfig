@@ -1,0 +1,8 @@
+// The only file to change before building on your own account.
+
+// Ten characters, from developer.apple.com > Membership details.
+DEVELOPMENT_TEAM =
+
+// Must be unique in the App Store. The extensions and the app group are named after it.
+APP_BUNDLE_ID = app.studypod.ios
+APP_GROUP = group.$(APP_BUNDLE_ID)
