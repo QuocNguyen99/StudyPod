@@ -155,16 +155,19 @@ class PlayerController(
         val position = state.index
         ordered = ordered - gone
         val queue = state.queue - gone
-        if (queue.isEmpty()) {
-            loading?.cancel()
-            engine.stop()
-            stopTicker()
-            _state.update { it.copy(queue = emptyList(), index = -1, playing = false, positionMs = 0, durationMs = 0) }
-            return
-        }
+        if (queue.isEmpty()) return clear()
         val index = if (wasCurrent) position % queue.size else queue.indexOf(state.current)
         _state.update { it.copy(queue = queue, index = index) }
         if (wasCurrent) loadCurrent(autoPlay = state.playing)
+    }
+
+    /** Stops and forgets the queue, so that the phone no longer counts StudyPod among the music apps in use. */
+    fun clear() {
+        loading?.cancel()
+        ordered = emptyList()
+        engine.stop()
+        stopTicker()
+        _state.update { it.copy(queue = emptyList(), index = -1, playing = false, positionMs = 0, durationMs = 0) }
     }
 
     private fun step(by: Int, wrap: Boolean) {

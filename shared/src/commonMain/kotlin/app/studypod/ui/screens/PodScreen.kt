@@ -24,6 +24,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.studypod.Strings
 import app.studypod.core.AppGraph
+import app.studypod.core.SessionManager
 import app.studypod.core.SessionState
 import app.studypod.design.Desk
 import app.studypod.design.LocalType
@@ -31,11 +32,15 @@ import app.studypod.ui.PodIcon
 import app.studypod.ui.Text
 import app.studypod.ui.device.BodyKey
 import app.studypod.ui.device.Lcd
+import app.studypod.ui.device.Page
 import app.studypod.ui.device.PodBody
 import app.studypod.ui.device.PodControls
+import app.studypod.ui.device.PodKey
 import app.studypod.ui.device.PodNavigator
+import app.studypod.ui.device.TickPacer
+import kotlin.time.TimeSource
 
-/** The player at full size. During a session only its own keys remain. */
+/** The player at full size. During a session the keys for music and decorating are gone. */
 @Composable
 fun PodScreen(graph: AppGraph, navigator: PodNavigator, onDesk: () -> Unit, onLibrary: () -> Unit, onWorkshop: () -> Unit) {
     val skin by graph.settings.skin.collectAsState()
@@ -48,24 +53,38 @@ fun PodScreen(graph: AppGraph, navigator: PodNavigator, onDesk: () -> Unit, onLi
     val feedback = graph.platform.feedback
 
     val controls = remember(navigator, settings.clickSound, settings.haptics) {
+        val pacer = TickPacer()
+        val started = TimeSource.Monotonic.markNow()
+        // Only what really moved clicks. At the end of a list the wheel goes dead, so the end can be felt.
+        fun click(moved: Boolean) {
+            if (moved) pacer.strength(started.elapsedNow().inWholeMilliseconds)?.let { feedback.tick(settings.clickSound, settings.haptics, it) }
+        }
         PodControls(
-            onTurn = {
-                feedback.tick(settings.clickSound, settings.haptics)
-                navigator.turn(it)
-            },
+            onTouch = { if (settings.haptics) feedback.prepare() },
+            onTurn = { click(navigator.turn(it)) },
+            onSwipe = { click(navigator.swipe(it)) },
+            onCenterDown = { feedback.press(settings.clickSound, settings.haptics, center = true) },
             onKey = {
-                feedback.press(settings.clickSound, settings.haptics)
+                // The middle button already clicked on its way down.
+                if (it == PodKey.Center) feedback.release(settings.haptics) else feedback.press(settings.clickSound, settings.haptics)
                 navigator.press(it)
             },
             onHoldCenter = {
-                feedback.press(settings.clickSound, settings.haptics)
+                feedback.press(settings.clickSound, settings.haptics, center = true)
                 navigator.holdCenter()
             },
+            longList = navigator::hasLongList,
         )
     }
     val running = session as? SessionState.Running
     val progress = running?.progress
         ?: if (player.durationMs > 0) player.positionMs.toFloat() / player.durationMs else 0f
+    // The lights around the wheel belong to studying: full of time while winding, then going out one by one.
+    val dial = when {
+        running != null -> 1f - running.progress
+        navigator.entry.page == Page.Timer -> settings.studyMinutes.toFloat() / SessionManager.MAX_MINUTES
+        else -> null
+    }
 
     Box(Modifier.fillMaxSize()) {
         PodBody(
@@ -76,17 +95,27 @@ fun PodScreen(graph: AppGraph, navigator: PodNavigator, onDesk: () -> Unit, onLi
             bottomInset = insets.calculateBottomPadding().coerceAtLeast(16.dp),
             controls = controls,
             tapeProgress = progress,
+            dial = dial,
             playing = player.playing,
             still = still,
             keys = { ink ->
                 when {
                     running == null -> {
-                        BodyKey(Strings.KEY_STUDY, PodIcon.Timer, ink, onDesk)
-                        BodyKey(Strings.KEY_MUSIC, PodIcon.Plus, ink, onLibrary)
-                        BodyKey(Strings.KEY_DECORATE, PodIcon.Brush, ink, onWorkshop)
+                        // On a narrow phone, or with large letters, the three share the row instead of pushing the last one out.
+                        val share = Modifier.weight(1f, fill = false)
+                        BodyKey(Strings.KEY_DESK, PodIcon.Back, ink, onDesk, share)
+                        BodyKey(Strings.LIBRARY, PodIcon.Note, ink, onLibrary, share)
+                        BodyKey(Strings.KEY_DECORATE, PodIcon.Brush, ink, onWorkshop, share)
                     }
                     running.stoppingIn != null -> BodyKey(Strings.KEY_CONTINUE, PodIcon.Play, ink, graph.session::cancelStop)
-                    else -> BodyKey(Strings.KEY_STOP, PodIcon.Close, ink, graph.session::requestStop)
+                    else -> {
+                        // Leaving does not end the session: the desk shows the time left and a way back.
+                        BodyKey(Strings.KEY_DESK, PodIcon.Back, ink, onDesk)
+                        running.session.otherMusic?.id?.let { id ->
+                            BodyKey(Strings.OPEN_MUSIC, PodIcon.Note, ink, { graph.platform.otherMusic.open(id) }, Modifier.weight(1f, fill = false))
+                        }
+                        BodyKey(Strings.KEY_STOP, PodIcon.Close, ink, graph.session::requestStop)
+                    }
                 }
             },
             lcd = { Lcd(graph, navigator, skin.lcd, it) },

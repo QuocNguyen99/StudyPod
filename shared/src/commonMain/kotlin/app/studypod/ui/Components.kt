@@ -43,6 +43,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -273,7 +274,8 @@ fun SlideBar(
 
 /** The open sheets, so the back key closes the top one before it leaves the screen. */
 class OpenSheets {
-    private val closers = mutableListOf<() -> Unit>()
+    private val closers = mutableStateListOf<() -> Unit>()
+    val any: Boolean get() = closers.isNotEmpty()
 
     fun add(close: () -> Unit) {
         closers += close

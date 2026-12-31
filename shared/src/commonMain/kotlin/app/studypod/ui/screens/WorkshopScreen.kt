@@ -62,12 +62,16 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.studypod.Strings
 import app.studypod.core.AppGraph
+import app.studypod.core.localDay
 import app.studypod.core.PickKind
 import app.studypod.core.newId
 import app.studypod.design.Desk
 import app.studypod.design.Finish
 import app.studypod.design.LcdTheme
 import app.studypod.design.LocalType
+import app.studypod.design.Occasion
+import app.studypod.design.PixelPresets
+import app.studypod.design.PixelScene
 import app.studypod.design.PlacedSticker
 import app.studypod.design.PodModel
 import app.studypod.design.Skin
@@ -109,10 +113,11 @@ fun WorkshopScreen(graph: AppGraph, onDone: () -> Unit) {
     val skin by graph.settings.skin.collectAsState()
     var tab by remember { mutableStateOf(Tab.Presets) }
     var selected by remember { mutableStateOf<String?>(null) }
-    var undo by remember { mutableStateOf<Skin?>(null) }
+    val followsSeason by graph.settings.followsSeason.collectAsState()
+    var undo by remember { mutableStateOf<(() -> Unit)?>(null) }
     val change: ((Skin) -> Skin) -> Unit = { graph.settings.previewSkin(it(graph.settings.skin.value)) }
     // The phone may close the app without warning, so the design is also stored while it is being made.
-    LaunchedEffect(skin) {
+    LaunchedEffect(skin, followsSeason) {
         delay(1_000)
         graph.settings.saveSkin()
     }
@@ -155,16 +160,13 @@ fun WorkshopScreen(graph: AppGraph, onDone: () -> Unit) {
             Column(Modifier.fillMaxWidth().height(286.dp).verticalScroll(rememberScrollState()).padding(horizontal = if (tab == Tab.Presets) 4.dp else 16.dp)) {
                 when (tab) {
                     Tab.Presets -> Presets(
-                        graph, skin, undo,
-                        onUndo = {
-                            undo?.let { old -> change { old } }
-                            undo = null
-                        },
+                        graph, skin, followsSeason,
+                        onUndo = undo?.let { restore -> { restore(); undo = null } },
                         onChoose = { preset ->
                             // The first tap keeps the user's own design. Trying more presets must not replace it.
-                            if (undo == null) undo = skin
+                            if (undo == null) undo = if (followsSeason) graph.settings::followSeason else { { graph.settings.previewSkin(skin) } }
                             selected = null
-                            change { preset }
+                            if (preset == null) graph.settings.followSeason() else change { preset }
                         },
                     )
                     Tab.Body -> BodyTools(skin, change)
@@ -225,22 +227,32 @@ private suspend fun PointerInputScope.stickerGestures(
 
 /** A presets card shows the real player, so what the user taps is what they get. */
 @Composable
-private fun Presets(graph: AppGraph, skin: Skin, undo: Skin?, onUndo: () -> Unit, onChoose: (Skin) -> Unit) {
-    if (undo != null) TextButton(Strings.UNDO_PRESET, Desk.tomato, onUndo, icon = PodIcon.Back)
+private fun Presets(graph: AppGraph, skin: Skin, followsSeason: Boolean, onUndo: (() -> Unit)?, onChoose: (Skin?) -> Unit) {
+    val season = Occasion.on(localDay(graph.platform.now(), graph.platform.utcOffset)).preset
+    if (onUndo != null) TextButton(Strings.UNDO_PRESET, Desk.tomato, onUndo, icon = PodIcon.Back)
     LazyRow(contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-        items(SkinPresets) { preset ->
-            Column(
-                Modifier.clickable(remember { MutableInteractionSource() }, null, role = Role.Button) { onChoose(preset.skin) }
-                    .semantics { selected = preset.skin == skin }
-                    .padding(6.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                PodMiniature(212.dp) { shape ->
-                    PodBody(preset.skin, graph.settings::photoPath, shape) { SampleLcd(preset.skin.lcd, it) }
-                }
-                Spacer(Modifier.height(10.dp))
-                Text(preset.name, LocalType.current.label, Desk.ink, align = TextAlign.Center, maxLines = 1)
-            }
+        item { PresetCard(graph, Strings.FOLLOW_SEASON, season.skin, followsSeason) { onChoose(null) } }
+        items(PixelPresets + SkinPresets + Occasion.entries.map { it.preset }) { preset ->
+            PresetCard(graph, preset.name, preset.skin, !followsSeason && preset.skin == skin) { onChoose(preset.skin) }
+        }
+    }
+}
+
+@Composable
+private fun PresetCard(graph: AppGraph, name: String, skin: Skin, chosen: Boolean, onChoose: () -> Unit) {
+    Column(
+        Modifier.clickable(remember { MutableInteractionSource() }, null, role = Role.Button, onClick = onChoose)
+            .semantics { selected = chosen }
+            .padding(6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        PodMiniature(212.dp) { shape ->
+            PodBody(skin, graph.settings::photoPath, shape) { SampleLcd(skin.lcd, it) }
+        }
+        Spacer(Modifier.height(10.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (chosen) Icon(PodIcon.Check, Desk.tomato, 14.dp)
+            Text(name, LocalType.current.label, if (chosen) Desk.tomato else Desk.ink, align = TextAlign.Center, maxLines = 1)
         }
     }
 }
@@ -265,6 +277,10 @@ private fun BodyTools(skin: Skin, change: ((Skin) -> Skin) -> Unit) {
     Choices(PodModel.entries, skin.model, Strings::model) { model -> change { it.copy(model = model) } }
     Section(Strings.BODY_FINISH)
     Choices(Finish.entries, skin.finish, Strings::finish) { finish -> change { it.copy(finish = finish) } }
+    if (skin.finish == Finish.Pixel) {
+        Section(Strings.PIXEL_SCENE)
+        Choices(PixelScene.entries, skin.scene, Strings::scene) { scene -> change { it.copy(scene = scene) } }
+    }
 }
 
 private enum class Part(val title: String, val get: (Skin) -> Long, val set: (Skin, Long) -> Skin) {

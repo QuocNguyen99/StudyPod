@@ -28,15 +28,17 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import app.studypod.design.Finish
+import app.studypod.design.PixelScene
 import app.studypod.design.PodModel
 import app.studypod.design.Skin
 import app.studypod.design.toColor
+import kotlin.math.ceil
 import kotlin.random.Random
 
 /** Only the parts of a skin that change the painted body, so moving a sticker does not repaint it. */
 @Immutable
-data class ShellLook(val model: PodModel, val finish: Finish, val top: Color, val bottom: Color) {
-    constructor(skin: Skin) : this(skin.model, skin.finish, skin.body.toColor(), skin.bodyEnd.toColor())
+data class ShellLook(val model: PodModel, val finish: Finish, val top: Color, val bottom: Color, val scene: PixelScene) {
+    constructor(skin: Skin) : this(skin.model, skin.finish, skin.body.toColor(), skin.bodyEnd.toColor(), skin.scene)
 }
 
 /** How large a body appears compared to its own size. A miniature needs only a small image. */
@@ -55,6 +57,11 @@ fun PodShell(look: ShellLook, modifier: Modifier = Modifier) {
     val scale = LocalPaintScale.current
     Spacer(
         modifier.drawWithCache {
+            if (look.finish == Finish.Pixel) {
+                val cell = pixelCell()
+                val picture = pixelArt(ceil(size.width / cell).toInt(), ceil(size.height / cell).toInt()) { pixelShell(look) }
+                return@drawWithCache onDrawBehind { drawPixels(picture, cell) }
+            }
             val image = renderOnce(size, this, scale) { shell(look) }
             onDrawBehind { drawImage(image, dstSize = IntSize(size.width.toInt(), size.height.toInt())) }
         },
@@ -91,6 +98,7 @@ private fun DrawScope.shell(look: ShellLook) {
             drawRect(base)
             grain(look.top)
         }
+        Finish.Pixel -> Unit
     }
     if (look.model == PodModel.Brick) screws(look)
     bevel()

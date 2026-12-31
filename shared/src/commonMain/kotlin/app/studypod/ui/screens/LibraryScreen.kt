@@ -87,7 +87,7 @@ fun LibraryScreen(graph: AppGraph, onBack: () -> Unit) {
 
     Box(Modifier.fillMaxSize().cuttingMat()) {
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
-            ScreenHeader(Strings.OPEN_LIBRARY, onBack)
+            ScreenHeader(Strings.LIBRARY, onBack)
             Row(Modifier.padding(horizontal = 20.dp), Arrangement.spacedBy(8.dp)) {
                 Chip(Strings.SONGS, !showPlaylists, { showPlaylists = false }, onPaper = false)
                 Chip(Strings.PLAYLISTS, showPlaylists, { showPlaylists = true }, onPaper = false)

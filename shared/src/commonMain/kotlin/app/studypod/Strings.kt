@@ -3,8 +3,10 @@ package app.studypod
 import app.studypod.core.Ambient
 import app.studypod.core.LockPermission
 import app.studypod.core.RepeatMode
+import app.studypod.core.StudySource
 import app.studypod.design.Finish
 import app.studypod.design.LcdTheme
+import app.studypod.design.PixelScene
 import app.studypod.design.PodModel
 import app.studypod.design.Trim
 
@@ -23,9 +25,12 @@ object Strings {
     const val SOUNDS = "Âm nền"
     const val SETTINGS = "Cài đặt"
     const val STUDY = "Phiên học"
+    const val TIMER = "Vặn giờ học"
+    const val TIMER_HINT = "Bấm nút giữa để bắt đầu"
     const val MENU = "MENU"
+    const val LIBRARY = "Thư viện"
     const val EMPTY_LIST = "Chưa có gì ở đây"
-    const val EMPTY_LIBRARY_HINT = "Bấm Nhạc trên thân máy để thêm bài"
+    const val EMPTY_LIBRARY_HINT = "Bấm $LIBRARY trên thân máy để thêm bài"
     const val NOTHING_PLAYING = "Chưa phát bài nào"
     const val CLICK_SOUND = "Tiếng click"
     const val HAPTICS = "Rung"
@@ -36,21 +41,20 @@ object Strings {
     const val CANNOT_PLAY = "Không phát được bài này"
 
     const val ADD_TO_PLAYLIST = "Thêm vào playlist"
-    const val NO_PLAYLIST_HINT = "Tạo playlist trong Thư viện nhạc"
+    const val NO_PLAYLIST_HINT = "Tạo playlist trong $LIBRARY"
 
     // Spoken by screen readers
     const val WHEEL = "Vòng xoay"
     const val WHEEL_SELECT = "Chọn"
     const val WHEEL_NEXT_ITEM = "Mục tiếp theo"
     const val WHEEL_PREVIOUS_ITEM = "Mục trước đó"
-    const val WHEEL_MENU = "Quay lại menu"
+    const val WHEEL_MENU = "Quay lại"
     const val PLAY_PAUSE = "Phát hoặc dừng"
     const val NEXT_SONG = "Bài sau"
     const val PREVIOUS_SONG = "Bài trước"
 
     // Keys on the body
-    const val KEY_STUDY = "Học"
-    const val KEY_MUSIC = "Nhạc"
+    const val KEY_DESK = "Bàn học"
     const val KEY_DECORATE = "Trang trí"
     const val KEY_STOP = "Dừng phiên"
     const val KEY_CONTINUE = "Học tiếp"
@@ -69,7 +73,6 @@ object Strings {
     // Desk
     const val DESK_TITLE = "Hôm nay học bao lâu?"
     const val DESK_TITLE_RUNNING = "Đang trong phiên học"
-    const val DESK_MUSIC = "Thư viện"
     const val DESK_DECORATE = "Trang trí"
     fun minutes(value: Int) = "$value phút"
     const val MINUTES = "phút"
@@ -83,10 +86,21 @@ object Strings {
     const val LOCK_UNSUPPORTED = "Máy này không hỗ trợ khóa app"
     const val START = "Bắt đầu học"
     const val JUST_LISTEN = "Chỉ nghe nhạc"
+    const val OPEN_POD = "Mở máy"
     const val RETURN_TO_SESSION = "Quay lại phiên học"
-    const val OPEN_LIBRARY = "Thư viện nhạc"
     const val ALL_SONGS = "Tất cả bài hát"
+    const val OTHER_MUSIC = "Nhạc từ app khác"
+    const val OTHER_APP = "App khác"
+    const val OTHER_MUSIC_HINT = "StudyPod chỉ hẹn giờ và khóa app, không phát tiếng. App nhạc bạn chọn sẽ không bị khóa."
+    const val OTHER_MUSIC_HINT_UNKNOWN = "StudyPod chỉ hẹn giờ và khóa app, không phát tiếng. Nhớ đừng khóa app bạn dùng để nghe."
+    fun otherMusic(source: StudySource.OtherApp) = source.name.ifBlank { OTHER_MUSIC }
+    const val OPEN_MUSIC = "Mở nhạc"
     fun songCount(count: Int) = "$count bài"
+
+    // Stubs of finished sessions
+    const val STUBS_TODAY = "Cuống vé hôm nay"
+    const val STUB_DONE = "XONG"
+    fun stubsSpoken(count: Int, minutes: Int) = "Hôm nay $count phiên học, $minutes phút"
 
     // Lock sheet
     const val LOCK_TITLE = "Chọn app cần khóa"
@@ -152,9 +166,11 @@ object Strings {
     const val TAB_STICKERS = "Sticker"
     const val TAB_TRIM = "Viền"
     const val TAB_CHARM = "Móc khóa"
+    const val FOLLOW_SEASON = "Tự đổi theo mùa"
     const val TAB_ENGRAVING = "Khắc chữ"
     const val BODY_SHAPE = "Kiểu máy"
     const val BODY_FINISH = "Chất liệu"
+    const val PIXEL_SCENE = "Cảnh pixel"
     const val PART_BODY = "Thân trên"
     const val PART_BODY_END = "Thân dưới"
     const val PART_WHEEL = "Vòng xoay"
@@ -200,6 +216,17 @@ object Strings {
         Finish.Clear -> "Trong suốt"
         Finish.Glitter -> "Kim tuyến"
         Finish.Matte -> "Nhám"
+        Finish.Pixel -> "Pixel"
+    }
+
+    fun scene(scene: PixelScene) = when (scene) {
+        PixelScene.Plain -> "Trơn"
+        PixelScene.City -> "Phố đêm"
+        PixelScene.Meadow -> "Đồng cỏ"
+        PixelScene.Ocean -> "Đáy biển"
+        PixelScene.Space -> "Vũ trụ"
+        PixelScene.Sakura -> "Vườn đào"
+        PixelScene.Rain -> "Đêm mưa"
     }
 
     fun lcd(theme: LcdTheme) = when (theme) {
@@ -208,6 +235,9 @@ object Strings {
         LcdTheme.Moss -> "Xanh rêu"
         LcdTheme.Ice -> "Xanh băng"
         LcdTheme.Candy -> "Kẹo hồng"
+        LcdTheme.PixelDay -> "Pixel sáng"
+        LcdTheme.PixelNight -> "Pixel đêm"
+        LcdTheme.PixelPink -> "Pixel hồng"
     }
 
     fun trim(trim: Trim) = when (trim) {

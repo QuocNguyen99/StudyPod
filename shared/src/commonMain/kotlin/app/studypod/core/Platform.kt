@@ -15,7 +15,10 @@ class PlatformServices(
     val feedback: Feedback,
     val filePicker: FilePicker,
     val now: () -> Long,
+    /** Milliseconds the user's clock is ahead of UTC at a given time. */
+    val utcOffset: (Long) -> Long,
     val reduceMotion: () -> Boolean,
+    val otherMusic: OtherMusic = NoOtherMusic,
 )
 
 data class PlayableItem(
@@ -73,11 +76,17 @@ interface FilePicker {
 }
 
 interface Feedback {
-    /** One notch of the wheel. */
-    fun tick(sound: Boolean, haptic: Boolean)
+    /** A finger touched the wheel. Wakes the motor, so that the first notch is felt without delay. */
+    fun prepare()
 
-    /** A button press. */
-    fun press(sound: Boolean, haptic: Boolean)
+    /** One notch of the wheel. [strength] is up to 1, and lower when the wheel turns fast. */
+    fun tick(sound: Boolean, haptic: Boolean, strength: Float)
+
+    /** A button goes down. The middle one, [center], answers shorter and drier, and [release] follows. */
+    fun press(sound: Boolean, haptic: Boolean, center: Boolean = false)
+
+    /** The middle button comes back up. Much weaker than [press], and silent. */
+    fun release(haptic: Boolean)
 }
 
 enum class LockPermission { ScreenTime, UsageAccess, DrawOverApps, Notifications }
@@ -89,6 +98,33 @@ sealed interface LockStatus {
 }
 
 class BlockableApp(val id: String, val name: String)
+
+/** Reaches the music app of the user, for sessions in which StudyPod itself stays silent. */
+interface OtherMusic {
+    /** Installed apps that play music. Empty where the phone does not tell. */
+    suspend fun apps(): List<BlockableApp>
+    fun open(id: String)
+
+    /** Opens the app [id] instead when it has not played yet: the phone would wake the app that played last, which may be another one. */
+    fun playPause(id: String?)
+    fun pause()
+    fun next()
+    fun previous()
+
+    /** Changes the volume of the phone by [steps]. Returns false when it stayed the same. */
+    fun changeVolume(steps: Int): Boolean
+}
+
+/** iOS lets no app control the music of another one. */
+object NoOtherMusic : OtherMusic {
+    override suspend fun apps() = emptyList<BlockableApp>()
+    override fun open(id: String) = Unit
+    override fun playPause(id: String?) = Unit
+    override fun pause() = Unit
+    override fun next() = Unit
+    override fun previous() = Unit
+    override fun changeVolume(steps: Int) = false
+}
 
 /** Blocks other apps while a session runs. */
 interface AppBlocker {

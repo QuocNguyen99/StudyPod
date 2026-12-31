@@ -15,8 +15,8 @@ interface ScreenTimeBridge {
     val isSupported: Boolean
     val isAuthorized: Boolean
 
-    /** Apps, categories and websites the user picked. */
-    val selectedCount: Int
+    /** Apps, categories and websites the user picked. Not `selectedCount`: Swift would see that as `selectedCount_`, because [AppBlocker] has one of another type. */
+    val pickedCount: Int
 
     /** [onDone] runs on the main thread, whether or not the user agreed. */
     fun requestAuthorization(onDone: () -> Unit)
@@ -27,7 +27,7 @@ interface ScreenTimeBridge {
 
 class IosAppBlocker(private val bridge: ScreenTimeBridge) : AppBlocker {
     override val status = MutableStateFlow(currentStatus())
-    override val selectedCount = MutableStateFlow(bridge.selectedCount)
+    override val selectedCount = MutableStateFlow(bridge.pickedCount)
     override val usesSystemPicker = true
 
     private fun currentStatus(): LockStatus = when {
@@ -38,7 +38,7 @@ class IosAppBlocker(private val bridge: ScreenTimeBridge) : AppBlocker {
 
     override fun refresh() {
         status.value = currentStatus()
-        selectedCount.value = bridge.selectedCount
+        selectedCount.value = bridge.pickedCount
     }
 
     override fun request(permission: LockPermission) = bridge.requestAuthorization(::refresh)

@@ -33,8 +33,8 @@ fun SampleLcd(theme: LcdTheme, modifier: Modifier) = LcdPanel(theme, modifier) {
             Artwork(null, "Side A", Modifier.size(116.dp), colors.text.takeIf { colors.mono })
             Spacer(Modifier.width(18.dp))
             Column {
-                Text("Side A", if (colors.mono) type.pixelLarge else type.title, colors.text)
-                Text(Strings.APP, if (colors.mono) type.pixel else type.body, colors.textSoft)
+                Text("Side A", if (colors.pixel) type.pixelLarge else type.title, colors.text)
+                Text(Strings.APP, if (colors.pixel) type.pixel else type.body, colors.textSoft)
             }
         }
         Spacer(Modifier.height(24.dp))

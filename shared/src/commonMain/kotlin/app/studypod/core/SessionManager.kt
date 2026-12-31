@@ -30,6 +30,8 @@ class SessionManager(
     private val player: PlayerController,
     private val blocker: AppBlocker,
     private val scope: CoroutineScope,
+    private val log: StudyLog,
+    private val pauseOtherMusic: () -> Unit = {},
     private val now: () -> Long,
 ) {
     private val _state = MutableStateFlow<SessionState>(SessionState.Idle)
@@ -58,16 +60,17 @@ class SessionManager(
         }
     }
 
-    /** [startMusic] runs only when no session is active. */
-    fun start(minutes: Int, startMusic: () -> Unit) {
+    /** [startMusic] runs only when no session is active. The app of [otherMusic] stays open to the user. */
+    fun start(minutes: Int, otherMusic: StudySource.OtherApp? = null, startMusic: () -> Unit) {
         if (_state.value is SessionState.Running) return
         val length = minutes.coerceIn(MIN_MINUTES, MAX_MINUTES)
         val startedAt = now()
         val endsAt = startedAt + length * 60_000L
-        val canLock = blocker.status.value == LockStatus.Ready && blocker.selectedCount.value > 0
+        val spared = if (otherMusic?.id in blocker.selectedIds()) 1 else 0
+        val canLock = blocker.status.value == LockStatus.Ready && blocker.selectedCount.value > spared
         wantsLock = canLock
         // Stored before anything is blocked, so a crash in between cannot leave a lock that nobody knows of.
-        val session = StudySession(startedAt, endsAt, length, locked = canLock)
+        val session = StudySession(startedAt, endsAt, length, locked = canLock, otherMusic = otherMusic)
         storage.write(FILE, StudySession.serializer(), session)
         run(session.copy(locked = canLock && blocker.block(endsAt)))
         startMusic()
@@ -124,8 +127,12 @@ class SessionManager(
         player.pause()
         player.setFade(1f)
         player.endless = false
+        // Silence tells that the time is over. Not for a session that ended long ago, while the app was closed.
+        if (session.otherMusic != null && now() - session.endsAt < FADE_MS) pauseOtherMusic()
         storage.remove(FILE)
         val minutes = if (completed) session.minutes else ((now() - session.startedAt) / 60_000).toInt()
+        // A session may have ended while the app was closed, so the present is not always its end.
+        log.add(TicketStub(minOf(now(), session.endsAt), minutes, completed))
         _state.value = SessionState.Finished(minutes, completed)
         // Last, because this function may itself run inside one of these jobs.
         val jobs = listOfNotNull(clock, stopping)
@@ -143,6 +150,7 @@ class SessionManager(
         /** iOS refuses to schedule the automatic unlock for anything shorter than 15 minutes. */
         const val MIN_MINUTES = 15
         const val MAX_MINUTES = 180
+        const val STEP_MINUTES = 5
         const val STOP_DELAY_SECONDS = 10
         private const val FADE_MS = 8_000L
         private const val FILE = "session.json"

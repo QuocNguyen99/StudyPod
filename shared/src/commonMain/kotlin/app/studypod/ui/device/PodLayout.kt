@@ -5,6 +5,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import app.studypod.design.PodModel
+import kotlin.math.roundToInt
 
 /** Where the parts sit on the body, in pixels. The body fills the whole phone display. */
 class PodLayout(
@@ -20,6 +21,17 @@ class PodLayout(
     val wheelRadius: Float,
     val buttonRadius: Float,
 ) {
+    /** The same layout with every part on the grid of a pixel player. */
+    fun onGrid(cell: Int): PodLayout {
+        fun snap(value: Float) = (value / cell).roundToInt() * cell.toFloat()
+        fun snap(area: Rect) = Rect(snap(area.left), snap(area.top), snap(area.right), snap(area.bottom))
+        val radius = (wheelRadius / cell).toInt() * cell.toFloat()
+        return PodLayout(
+            snap(screen), snap(screenCorner), snap(keys), transport?.let(::snap), window?.let(::snap),
+            Offset(snap(wheelCenter.x), snap(wheelCenter.y)), radius, buttonRadius * radius / wheelRadius,
+        )
+    }
+
     companion object {
         fun of(
             model: PodModel,

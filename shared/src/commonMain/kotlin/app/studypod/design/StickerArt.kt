@@ -30,13 +30,13 @@ class StickerArt(val id: String, val name: String, val pack: StickerPack, build:
     val layers: List<ArtLayer> by lazy(build)
 }
 
-enum class StickerPack(val title: String) { Y2K("Y2K"), Cute("Dễ thương"), Snack("Đồ ăn"), Pixel("Pixel") }
+enum class StickerPack(val title: String) { Y2K("Y2K"), Cute("Dễ thương"), Snack("Đồ ăn"), Pixel("Pixel"), Season("Mùa và lễ") }
 
 private val cream = Color(0xFFFFFBF2)
 
-private fun svg(data: String): Path = PathParser().parsePathString(data).toPath()
-private fun solid(color: Long) = Brush.linearGradient(listOf(Color(color), Color(color)))
-private fun fade(top: Long, bottom: Long) =
+internal fun svg(data: String): Path = PathParser().parsePathString(data).toPath()
+internal fun solid(color: Long) = Brush.linearGradient(listOf(Color(color), Color(color)))
+internal fun fade(top: Long, bottom: Long) =
     Brush.linearGradient(listOf(Color(top), Color(bottom)), Offset(20f, 5f), Offset(75f, 95f))
 
 private val chrome = Brush.linearGradient(
@@ -44,23 +44,23 @@ private val chrome = Brush.linearGradient(
     0.72f to Color(0xFFDDE6F5), 1f to Color(0xFF8F9BB8), start = Offset(15f, 5f), end = Offset(80f, 95f),
 )
 
-private fun circle(x: Float, y: Float, r: Float) =
+internal fun circle(x: Float, y: Float, r: Float) =
     svg("M${x - r},$y a$r,$r 0 1,0 ${r * 2},0 a$r,$r 0 1,0 ${-r * 2},0 Z")
 
-private fun oval(x: Float, y: Float, rx: Float, ry: Float) =
+internal fun oval(x: Float, y: Float, rx: Float, ry: Float) =
     svg("M${x - rx},$y a$rx,$ry 0 1,0 ${rx * 2},0 a$rx,$ry 0 1,0 ${-rx * 2},0 Z")
 
-private fun shape(path: Path, brush: Brush) = ArtLayer(path, brush, edge = true)
-private fun fill(path: Path, brush: Brush) = ArtLayer(path, brush)
-private fun line(data: String, color: Long, width: Float) = ArtLayer(svg(data), solid(color), width)
+internal fun shape(path: Path, brush: Brush) = ArtLayer(path, brush, edge = true)
+internal fun fill(path: Path, brush: Brush) = ArtLayer(path, brush)
+internal fun line(data: String, color: Long, width: Float) = ArtLayer(svg(data), solid(color), width)
 
-private fun ring(count: Int, distance: Float, make: (Float, Float) -> Path): List<Path> = List(count) {
+internal fun ring(count: Int, distance: Float, make: (Float, Float) -> Path): List<Path> = List(count) {
     val angle = 2 * PI * it / count - PI / 2
     make(50f + distance * cos(angle).toFloat(), 50f + distance * sin(angle).toFloat())
 }
 
 /** Builds pixel art from rows of characters. Every character of [colors] is one colour, a dot is empty. */
-private fun pixels(rows: List<String>, colors: Map<Char, Long>): List<ArtLayer> {
+internal fun pixels(rows: List<String>, colors: Map<Char, Long>): List<ArtLayer> {
     val columns = rows.maxOf { it.length }
     val size = 88f / maxOf(columns, rows.size)
     val left = 50f - columns * size / 2
@@ -316,7 +316,7 @@ val StickerCatalog: List<StickerArt> = listOf(
             mapOf('a' to 0xFF2B2233, 'b' to 0xFFFF6FA3, 'c' to 0xFFFFF6E3, 'd' to 0xFF5AB9C9, 'e' to 0xFFFFFFFF, 'f' to 0xFF6B5B7E),
         )
     },
-)
+) + PixelStickers + SeasonStickers
 
 private val catalogById by lazy { StickerCatalog.associateBy { it.id } }
 

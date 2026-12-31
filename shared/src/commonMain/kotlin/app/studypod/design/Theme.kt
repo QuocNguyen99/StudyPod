@@ -74,6 +74,8 @@ class LcdColors(
     val selectionText: Color,
     /** One-colour screens use the pixel font, no artwork colours and a visible dot grid. */
     val mono: Boolean,
+    /** Full colour, but with the letters and square corners of an old video game. */
+    val pixel: Boolean = mono,
 )
 
 val LcdTheme.colors: LcdColors
@@ -97,5 +99,17 @@ val LcdTheme.colors: LcdColors
         LcdTheme.Candy -> LcdColors(
             Color(0xFFFFF3F8), Color(0xFFFFDDEB), Color(0xFF4A1230), Color(0xFF8A4567), Color(0xFFFFCFE1), Color(0xFF4A1230),
             Color(0xFFD62E7C), Color(0xFFB81E66), Color.White, mono = false,
+        )
+        LcdTheme.PixelDay -> LcdColors(
+            Color(0xFFFFF6DC), Color(0xFFFFF6DC), Color(0xFF3A2A4D), Color(0xFF6F5A85), Color(0xFFFFD98A), Color(0xFF3A2A4D),
+            Color(0xFF2F7D4F), Color(0xFF2F7D4F), Color.White, mono = false, pixel = true,
+        )
+        LcdTheme.PixelNight -> LcdColors(
+            Color(0xFF1B1B3A), Color(0xFF1B1B3A), Color(0xFFF4F0FF), Color(0xFFA9A6D6), Color(0xFF34346B), Color(0xFFF4F0FF),
+            Color(0xFFFFC857), Color(0xFFFFC857), Color(0xFF1B1B3A), mono = false, pixel = true,
+        )
+        LcdTheme.PixelPink -> LcdColors(
+            Color(0xFFFFE9F1), Color(0xFFFFE9F1), Color(0xFF5B1A44), Color(0xFF8A4570), Color(0xFFFFBDD5), Color(0xFF5B1A44),
+            Color(0xFFCF2F78), Color(0xFFCF2F78), Color.White, mono = false, pixel = true,
         )
     }

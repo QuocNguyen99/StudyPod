@@ -20,10 +20,18 @@ enum class PodModel {
 }
 
 @Serializable
-enum class Finish { Glossy, Brushed, Clear, Glitter, Matte }
+enum class Finish {
+    Glossy, Brushed, Clear, Glitter, Matte,
+
+    /** The whole player is drawn in big squares, with a [PixelScene] on the body. */
+    Pixel,
+}
 
 @Serializable
-enum class LcdTheme { Day, Night, Moss, Ice, Candy }
+enum class PixelScene { Plain, City, Meadow, Ocean, Space, Sakura, Rain }
+
+@Serializable
+enum class LcdTheme { Day, Night, Moss, Ice, Candy, PixelDay, PixelNight, PixelPink }
 
 @Serializable
 enum class Trim { None, Pearls, Gems, Lace, Hearts, Stitch }
@@ -57,6 +65,8 @@ data class Skin(
     val charm: String? = null,
     val engraving: String = "",
     val stickers: List<PlacedSticker> = emptyList(),
+    /** Only shows with [Finish.Pixel]. */
+    val scene: PixelScene = PixelScene.Plain,
 )
 
 fun Long.toColor(): Color = Color(this)
@@ -68,9 +78,10 @@ fun Color.toArgbLong(): Long {
 
 class SkinPreset(val name: String, val skin: Skin)
 
-private fun sticker(art: String, x: Float, y: Float, scale: Float = 1f, rotation: Float = 0f) =
+internal fun sticker(art: String, x: Float, y: Float, scale: Float = 1f, rotation: Float = 0f) =
     PlacedSticker("$art-$x-$y", art, x, y, scale, rotation)
 
+/** Designs without a season. What a new user sees comes from [Occasion]. */
 val SkinPresets: List<SkinPreset> = listOf(
     SkinPreset(
         "Kem sữa",
@@ -84,7 +95,7 @@ val SkinPresets: List<SkinPreset> = listOf(
         "Đêm disco",
         Skin(
             finish = Finish.Glitter, body = 0xFF2A2350, bodyEnd = 0xFF0F0D22, wheel = 0xFFFF3D9A, wheelEnd = 0xFFB5127A,
-            button = 0xFF1B1738, lcd = LcdTheme.Night, trim = Trim.Gems, trimColor = 0xFFBFD8FF, charm = "disco",
+            button = 0xFF1B1738, lcd = LcdTheme.Night, trimColor = 0xFFBFD8FF, charm = "disco",
             stickers = listOf(
                 sticker("sparkle", 0.12f, 0.52f, 1.2f, 0f), sticker("sparkle", 0.90f, 0.90f, 0.8f, 20f),
                 sticker("planet", 0.13f, 0.92f, 1.2f, -16f),
@@ -104,7 +115,7 @@ val SkinPresets: List<SkinPreset> = listOf(
         Skin(
             model = PodModel.Pebble, finish = Finish.Glossy, body = 0xFFFFB8CF, bodyEnd = 0xFFFF8FB3,
             wheel = 0xFFFFF5F8, wheelEnd = 0xFFFFDCE7, button = 0xFFFF9CBB, lcd = LcdTheme.Candy,
-            trim = Trim.Pearls, trimColor = 0xFFFFF6EA, charm = "strawberry",
+            trim = Trim.Hearts, trimColor = 0xFFFFF6EA, charm = "strawberry",
             stickers = listOf(
                 sticker("bow", 0.14f, 0.52f, 1.2f, -18f), sticker("strawberry", 0.88f, 0.93f, 1f, 14f),
                 sticker("heart", 0.12f, 0.93f, 0.9f, -12f),
@@ -117,14 +128,6 @@ val SkinPresets: List<SkinPreset> = listOf(
             model = PodModel.Brick, finish = Finish.Matte, body = 0xFFC9C5BA, bodyEnd = 0xFFB3AEA1, wheel = 0xFFDAD7CE,
             wheelEnd = 0xFFC4C0B5, button = 0xFFFF5A36, lcd = LcdTheme.Moss, engraving = "NO. 07",
             stickers = listOf(sticker("smiley", 0.88f, 0.94f, 0.9f, 12f)),
-        ),
-    ),
-    SkinPreset(
-        "Băng mùa hè",
-        Skin(
-            model = PodModel.Deck, finish = Finish.Glossy, body = 0xFFFFC23D, bodyEnd = 0xFFFF8A2B, wheel = 0xFF2C2A33,
-            wheelEnd = 0xFF17161C, button = 0xFFFF5A36, lcd = LcdTheme.Night, charm = "cherry",
-            stickers = listOf(sticker("daisy", 0.13f, 0.94f, 1f, 0f), sticker("flame", 0.89f, 0.94f, 0.9f, 8f)),
         ),
     ),
     SkinPreset(

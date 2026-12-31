@@ -42,6 +42,7 @@ import app.studypod.design.LocalType
 import app.studypod.design.PodTheme
 import app.studypod.design.toColor
 import app.studypod.ui.device.Page
+import app.studypod.ui.device.PodKey
 import app.studypod.ui.device.PodNavigator
 import app.studypod.ui.screens.DeskScreen
 import app.studypod.ui.screens.LibraryScreen
@@ -83,12 +84,15 @@ class AppNavigator(private val graph: AppGraph) {
         screen = target
     }
 
+    /** False on the first screen, where a back gesture has nowhere to go. */
+    val canGoBack: Boolean get() = screen != Screen.Desk || sheets.any
+
     /** Returns false on the first screen, where the system should close the app. */
     fun back(): Boolean {
         if (sheets.closeTop()) return true
         when (screen) {
             Screen.Desk -> return false
-            Screen.Pod -> if (!pod.back()) screen = Screen.Desk
+            Screen.Pod -> pod.press(PodKey.Menu)
             Screen.Library -> screen = cameFrom
             Screen.Workshop -> {
                 graph.settings.saveSkin()

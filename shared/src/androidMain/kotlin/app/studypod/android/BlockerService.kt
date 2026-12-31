@@ -38,13 +38,13 @@ class BlockerService : Service() {
         // Android demands this call after every start, even when the service stops right away.
         showNotification(endsAt)
         // Android may start this service again after closing the app, when the session is already gone.
-        val running = StudyPodRuntime.get(this).graph.session.state.value is SessionState.Running
-        if (!running || endsAt <= System.currentTimeMillis()) {
+        val session = (StudyPodRuntime.get(this).graph.session.state.value as? SessionState.Running)?.session
+        if (session == null || endsAt <= System.currentTimeMillis()) {
             stopSelf()
             return START_NOT_STICKY
         }
         watching?.cancel()
-        watching = scope.launch { watch(endsAt) }
+        watching = scope.launch { watch(endsAt, spared = session.otherMusic?.id) }
         return START_REDELIVER_INTENT
     }
 
@@ -53,9 +53,9 @@ class BlockerService : Service() {
         super.onDestroy()
     }
 
-    private suspend fun watch(endsAt: Long) {
+    private suspend fun watch(endsAt: Long, spared: String?) {
         val runtime = StudyPodRuntime.get(this)
-        val blocked = runtime.blocker.selectedIds()
+        val blocked = runtime.blocker.selectedIds() - setOfNotNull(spared)
         var front: String? = null
         var since = System.currentTimeMillis() - 60_000
         while (System.currentTimeMillis() < endsAt) {

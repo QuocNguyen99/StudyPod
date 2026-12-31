@@ -54,7 +54,8 @@ class FakeBlocker(ready: Boolean = true) : AppBlocker {
     override fun request(permission: LockPermission) = Unit
     override fun openSystemPicker() = Unit
     override suspend fun installedApps() = emptyList<BlockableApp>()
-    override fun selectedIds() = emptySet<String>()
+    var ids = setOf("a", "b")
+    override fun selectedIds() = ids
     override fun select(ids: Set<String>) = Unit
     override fun block(endsAt: Long): Boolean {
         if (refuses) return false
@@ -65,6 +66,17 @@ class FakeBlocker(ready: Boolean = true) : AppBlocker {
     override fun unblock() {
         blockedUntil = null
     }
+}
+
+class FakeOtherMusic : OtherMusic {
+    val keys = mutableListOf<String>()
+    override suspend fun apps() = listOf(BlockableApp("b", "B Music"))
+    override fun open(id: String) { keys += "open $id" }
+    override fun playPause(id: String?) { keys += "playPause $id" }
+    override fun pause() { keys += "pause" }
+    override fun next() { keys += "next" }
+    override fun previous() { keys += "previous" }
+    override fun changeVolume(steps: Int): Boolean { keys += "volume $steps"; return true }
 }
 
 /** Accepts every file except those whose content says it is broken. */

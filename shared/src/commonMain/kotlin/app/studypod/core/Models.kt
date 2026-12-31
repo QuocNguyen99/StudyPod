@@ -55,6 +55,10 @@ sealed interface StudySource {
 
     @Serializable
     data object AllSongs : StudySource
+
+    /** The user's own music app plays, and StudyPod stays silent. [id] is null when the app is not known. */
+    @Serializable
+    data class OtherApp(val id: String? = null, val name: String = "") : StudySource
 }
 
 @Serializable
@@ -71,10 +75,16 @@ data class Settings(
 @Serializable
 enum class RepeatMode { Off, All, One }
 
+/** What is left of a ticket after its session. */
+@Serializable
+data class TicketStub(val endedAt: Long, val minutes: Int, val completed: Boolean)
+
 @Serializable
 data class StudySession(
     val startedAt: Long,
     val endsAt: Long,
     val minutes: Int,
     val locked: Boolean,
+    /** Set when the music comes from another app, which then is never blocked. */
+    val otherMusic: StudySource.OtherApp? = null,
 )

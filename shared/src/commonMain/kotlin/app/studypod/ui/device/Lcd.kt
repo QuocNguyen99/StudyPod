@@ -129,6 +129,7 @@ fun Lcd(graph: AppGraph, navigator: PodNavigator, theme: LcdTheme, modifier: Mod
                 when (entry.page) {
                     Page.NowPlaying -> NowPlaying(graph, player, navigator.mode, colors)
                     Page.Focus -> Focus(graph, player, session, colors, still)
+                    Page.Timer -> Timer(settings.studyMinutes, colors)
                     Page.Covers -> Covers(graph, remember(library) { sleeves(library) }, entry.selected, colors, still)
                     else -> {
                         // The states are keys because the rows read them directly.
@@ -145,10 +146,10 @@ fun Lcd(graph: AppGraph, navigator: PodNavigator, theme: LcdTheme, modifier: Mod
 }
 
 private val LcdColors.style: TextStyle
-    @Composable get() = if (mono) LocalType.current.pixel else LocalType.current.heading
+    @Composable get() = if (pixel) LocalType.current.pixel else LocalType.current.heading
 
 private val LcdColors.smallStyle: TextStyle
-    @Composable get() = if (mono) LocalType.current.pixelSmall else LocalType.current.small
+    @Composable get() = if (pixel) LocalType.current.pixelSmall else LocalType.current.small
 
 @Composable
 private fun StatusBar(title: String, player: PlayerState, session: SessionState, colors: LcdColors) {
@@ -379,7 +380,7 @@ private fun Bar(share: Float, colors: LcdColors, knob: Boolean, modifier: Modifi
         modifier.height(14.dp).drawBehind {
             val height = 8.dp.toPx()
             val top = (size.height - height) / 2
-            val corner = CornerRadius(if (colors.mono) 0f else height / 2)
+            val corner = CornerRadius(if (colors.pixel) 0f else height / 2)
             drawRoundRect(colors.text.copy(alpha = 0.16f), Offset(0f, top), Size(size.width, height), corner)
             val filled = size.width * share.coerceIn(0f, 1f)
             drawRoundRect(Brush.verticalGradient(listOf(colors.selection, colors.selectionEnd)), Offset(0f, top), Size(filled, height), corner)
@@ -414,11 +415,12 @@ private fun VolumeSteps(volume: Float, colors: LcdColors) {
 @Composable
 private fun Focus(graph: AppGraph, player: PlayerState, session: SessionState, colors: LcdColors, still: Boolean) {
     val running = session as? SessionState.Running
+    val other = running?.session?.otherMusic?.takeIf { player.current == null }
     val type = LocalType.current
     Column(Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(formatTime(ceilSecond(running?.remainingMs ?: 0)), type.pixelHuge, colors.text, maxLines = 1)
         TapeReels(
-            running?.progress ?: 0f, turning = player.playing && !still, colors.text, colors.background,
+            running?.progress ?: 0f, tapeLength(running?.session?.minutes ?: 0), turning = (player.playing || other != null) && !still, colors.text, colors.background,
             Modifier.weight(1f).aspectRatio(1.72f, matchHeightConstraintsFirst = true),
         )
         Spacer(Modifier.height(6.dp))
@@ -429,9 +431,26 @@ private fun Focus(graph: AppGraph, player: PlayerState, session: SessionState, c
             }
             val item = player.current
             val playing = graph.player.track(item)?.title ?: (item as? QueueItem.Sound)?.let { Strings.ambient(it.ambient) }
+                ?: other?.let(Strings::otherMusic)
             val status = if (running?.session?.locked == true) Strings.FOCUSING_LOCKED else Strings.FOCUSING
             Text(listOfNotNull(status, playing).joinToString(" · "), colors.smallStyle, colors.text, Modifier.basicMarquee(), maxLines = 1)
         }
+    }
+}
+
+/** Winding up the tape for a session: the more minutes, the fuller the reel. */
+@Composable
+private fun Timer(minutes: Int, colors: LcdColors) {
+    val type = LocalType.current
+    Column(Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Row(verticalAlignment = Alignment.Bottom) {
+            Text(minutes.toString(), type.pixelHuge, colors.text, maxLines = 1)
+            Spacer(Modifier.width(8.dp))
+            Text(Strings.MINUTES, colors.style, colors.textSoft, Modifier.padding(bottom = 12.dp))
+        }
+        TapeReels(0f, tapeLength(minutes), turning = false, colors.text, colors.background, Modifier.weight(1f).aspectRatio(1.72f, matchHeightConstraintsFirst = true))
+        Spacer(Modifier.height(6.dp))
+        Text(Strings.TIMER_HINT, colors.smallStyle, colors.text, maxLines = 1)
     }
 }
 

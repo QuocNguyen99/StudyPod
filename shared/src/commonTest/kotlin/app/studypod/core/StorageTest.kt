@@ -1,5 +1,6 @@
 package app.studypod.core
 
+import app.studypod.design.Occasion
 import app.studypod.design.SkinPresets
 import okio.ForwardingFileSystem
 import okio.IOException
@@ -15,6 +16,7 @@ import kotlin.test.assertTrue
 class StorageTest {
     private val fs = FakeFileSystem()
     private val storage = Storage(fs, ROOT)
+    private var today = Occasion.Summer.preset.skin
 
     @Test
     fun keepsLibraryAndDesignAfterRestart() {
@@ -23,7 +25,7 @@ class StorageTest {
         val list = library.createPlaylist(" Ôn thi ")
         listOf("a", "b").forEach { library.setInPlaylist(list.id, it, true) }
         library.moveInPlaylist(list.id, 1, 0)
-        val settings = SettingsRepository(storage)
+        val settings = SettingsRepository(storage) { today }
         settings.update { it.copy(studySource = StudySource.FromPlaylist(list.id), studyMinutes = 60) }
         settings.previewSkin(SkinPresets[3].skin)
         settings.saveSkin()
@@ -32,7 +34,7 @@ class StorageTest {
         assertEquals(listOf("An", "Bê"), again.tracks.map { it.title })
         assertEquals(listOf("b", "a"), again.playlists.single().trackIds)
         assertEquals("Ôn thi", again.playlists.single().name)
-        val restored = SettingsRepository(storage)
+        val restored = SettingsRepository(storage) { today }
         assertEquals(StudySource.FromPlaylist(list.id), restored.settings.value.studySource)
         assertEquals(SkinPresets[3].skin, restored.skin.value)
     }
@@ -63,7 +65,7 @@ class StorageTest {
             override fun sink(file: Path, mustCreate: Boolean) = if (isFull) throw IOException("full") else super.sink(file, mustCreate)
         }
         val storage = Storage(full, ROOT)
-        val settings = SettingsRepository(storage)
+        val settings = SettingsRepository(storage) { today }
         full.isFull = true
         settings.update { it.copy(studyMinutes = 90) }
         assertEquals(90, settings.settings.value.studyMinutes)
@@ -75,7 +77,7 @@ class StorageTest {
 
     @Test
     fun removesPhotosOfStickersThatAreGone() {
-        val settings = SettingsRepository(storage)
+        val settings = SettingsRepository(storage) { today }
         val photo = settings.addPhoto(byteArrayOf(1))!!
         settings.saveSkin()
         assertTrue(fs.exists(settings.photoPath(photo)))
@@ -93,5 +95,28 @@ class StorageTest {
             val typical = sqrt(steps.sumOf { (it * it).toDouble() } / steps.size).toFloat()
             assertTrue(abs(samples.first() - samples.last()) < typical * 5, "$ambient jumps at the loop point")
         }
+    }
+
+    @Test
+    fun thePlayerFollowsTheSeasonUntilTheUserChooses() {
+        val settings = SettingsRepository(storage) { today }
+        today = Occasion.Autumn.preset.skin
+        settings.refreshSeason()
+        assertEquals(today, settings.skin.value)
+        // Looking into the workshop without changing anything must not freeze the season.
+        settings.saveSkin()
+        today = Occasion.Winter.preset.skin
+        assertEquals(today, SettingsRepository(storage) { today }.skin.value)
+
+        val own = SkinPresets[2].skin
+        settings.previewSkin(own)
+        settings.saveSkin()
+        settings.refreshSeason()
+        assertEquals(own, settings.skin.value)
+        val reopened = SettingsRepository(storage) { today }
+        assertEquals(own, reopened.skin.value)
+        reopened.followSeason()
+        reopened.saveSkin()
+        assertTrue(SettingsRepository(storage) { today }.followsSeason.value)
     }
 }

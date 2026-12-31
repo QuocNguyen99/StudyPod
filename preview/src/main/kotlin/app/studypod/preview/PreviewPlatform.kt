@@ -20,6 +20,7 @@ import okio.Path.Companion.toOkioPath
 import java.awt.FileDialog
 import java.awt.Frame
 import java.nio.file.Files
+import java.util.TimeZone
 
 /**
  * Stand-ins that let the interface run in a desktop window. Nothing here ships in the phone apps:
@@ -35,6 +36,7 @@ fun previewServices(dir: Path): PlatformServices = PlatformServices(
     feedback = NoFeedback,
     filePicker = DialogPicker,
     now = System::currentTimeMillis,
+    utcOffset = { TimeZone.getDefault().getOffset(it).toLong() },
     reduceMotion = { false },
 )
 
@@ -77,8 +79,10 @@ private object NameOnlyInspector : MediaInspector {
 }
 
 private object NoFeedback : Feedback {
-    override fun tick(sound: Boolean, haptic: Boolean) = Unit
-    override fun press(sound: Boolean, haptic: Boolean) = Unit
+    override fun prepare() = Unit
+    override fun tick(sound: Boolean, haptic: Boolean, strength: Float) = Unit
+    override fun press(sound: Boolean, haptic: Boolean, center: Boolean) = Unit
+    override fun release(haptic: Boolean) = Unit
 }
 
 private object DialogPicker : FilePicker {

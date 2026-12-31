@@ -9,6 +9,7 @@ import app.studypod.Strings
 import app.studypod.core.Ambient
 import app.studypod.core.AppGraph
 import app.studypod.core.Library
+import app.studypod.core.SessionManager
 import app.studypod.core.SessionState
 import app.studypod.core.Track
 
@@ -16,6 +17,9 @@ sealed interface Page {
     data object Menu : Page
     data object NowPlaying : Page
     data object Focus : Page
+
+    /** The wheel as a kitchen timer: turn to wind the minutes, press the middle to begin. */
+    data object Timer : Page
     data object Songs : Page
     data object Playlists : Page
     data class PlaylistSongs(val id: String) : Page
@@ -81,6 +85,7 @@ class PodNavigator(private val graph: AppGraph, private val leave: () -> Unit) {
         Page.Menu -> Strings.APP
         Page.NowPlaying -> Strings.NOW_PLAYING
         Page.Focus -> Strings.STUDY
+        Page.Timer -> Strings.TIMER
         Page.Songs -> Strings.SONGS
         Page.Playlists -> Strings.PLAYLISTS
         is Page.PlaylistSongs -> library.playlists.find { it.id == page.id }?.name ?: Strings.PLAYLISTS
@@ -118,12 +123,14 @@ class PodNavigator(private val graph: AppGraph, private val leave: () -> Unit) {
                 graph.library.setInPlaylist(list.id, page.trackId, !included)
             }
         }
-        Page.NowPlaying, Page.Focus, Page.Covers -> emptyList()
+        Page.NowPlaying, Page.Focus, Page.Timer, Page.Covers -> emptyList()
     }
 
     private fun menu(): List<PageRow> = buildList {
         if (graph.session.state.value is SessionState.Running) {
             add(PageRow(Strings.STUDY, opens = true) { push(Page.Focus) })
+        } else {
+            add(PageRow(Strings.TIMER, opens = true) { push(Page.Timer) })
         }
         if (player.state.value.current != null) {
             add(PageRow(Strings.NOW_PLAYING, opens = true) { push(Page.NowPlaying) })
@@ -181,15 +188,26 @@ class PodNavigator(private val graph: AppGraph, private val leave: () -> Unit) {
     /** The highlighted row. The list may have become shorter since it was chosen. */
     private fun currentRow(page: Page): PageRow? = rows(page).let { it.getOrNull(entry.selected.coerceIn(0, maxOf(0, it.lastIndex))) }
 
-    fun turn(notches: Int) {
-        if (noticeOpen()) return
-        when (entry.page) {
-            Page.NowPlaying -> turnPlaying(notches)
-            Page.Focus -> changeVolume(notches)
-            Page.Covers -> move(notches, sleeves(library).size)
-            else -> move(notches, rows(entry.page).size)
-        }
+    private fun listSize(): Int = when (val page = entry.page) {
+        Page.NowPlaying, Page.Focus, Page.Timer -> 0
+        Page.Covers -> sleeves(library).size
+        else -> rows(page).size
     }
+
+    /** A short list would fly past in one flick, and the volume must never leap. */
+    fun hasLongList(): Boolean = listSize() > LONG_LIST
+
+    /** Returns false when nothing changed, for example at the end of a list. */
+    fun turn(notches: Int): Boolean = when {
+        noticeOpen() -> false
+        entry.page == Page.NowPlaying -> turnPlaying(notches)
+        entry.page == Page.Focus -> changeVolume(notches)
+        entry.page == Page.Timer -> wind(notches)
+        else -> move(notches, listSize())
+    }
+
+    /** A swipe over the middle button. The selection follows the finger, and everything that has a size grows upwards. */
+    fun swipe(rows: Int): Boolean = turn(if (entry.page == Page.NowPlaying || entry.page == Page.Focus || entry.page == Page.Timer) -rows else rows)
 
     fun press(key: PodKey) {
         when (val session = graph.session.state.value) {
@@ -200,16 +218,18 @@ class PodNavigator(private val graph: AppGraph, private val leave: () -> Unit) {
                 }
                 return
             }
-            is SessionState.Running -> if (session.stoppingIn != null && key == PodKey.Center) {
-                graph.session.cancelStop()
-                return
+            is SessionState.Running -> if (session.stoppingIn != null) {
+                if (key == PodKey.Center) graph.session.cancelStop()
+                // The message covers the menus, so they must not move behind it.
+                if (key == PodKey.Center || key == PodKey.Menu) return
             }
             SessionState.Idle -> Unit
         }
         when (key) {
-            PodKey.Menu -> back()
-            PodKey.Next -> player.next()
-            PodKey.Previous -> player.previous()
+            // One step up each time, and from the first menu out to the desk, like the back key of Android and the edge swipe of iOS.
+            PodKey.Menu -> if (!back()) leave()
+            PodKey.Next -> graph.next()
+            PodKey.Previous -> graph.previous()
             PodKey.PlayPause -> graph.togglePlay()
             PodKey.Center -> center()
         }
@@ -227,7 +247,7 @@ class PodNavigator(private val graph: AppGraph, private val leave: () -> Unit) {
     }
 
     /** Returns false when already at the first menu. */
-    fun back(): Boolean {
+    private fun back(): Boolean {
         if (stack.size == 1) return false
         goingBack = true
         stack.removeAt(stack.lastIndex)
@@ -243,7 +263,14 @@ class PodNavigator(private val graph: AppGraph, private val leave: () -> Unit) {
     private fun center() {
         when (entry.page) {
             Page.NowPlaying -> mode = PlayingMode.entries[(mode.ordinal + 1) % PlayingMode.entries.size]
-            Page.Focus -> push(Page.NowPlaying)
+            Page.Focus -> when (val other = graph.otherMusic) {
+                null -> push(Page.NowPlaying)
+                else -> other.id?.let(graph.platform.otherMusic::open)
+            }
+            Page.Timer -> {
+                graph.startStudy()
+                open(Page.Focus)
+            }
             Page.Covers -> sleeves(library).let { it.getOrNull(entry.selected.coerceIn(0, maxOf(0, it.lastIndex))) }?.let {
                 player.playTracks(it.tracks)
                 push(Page.NowPlaying)
@@ -258,19 +285,39 @@ class PodNavigator(private val graph: AppGraph, private val leave: () -> Unit) {
         stack.add(Entry(page))
     }
 
-    private fun move(notches: Int, count: Int) {
-        if (count > 0) entry.selected = (entry.selected.coerceIn(0, count - 1) + notches).coerceIn(0, count - 1)
+    private fun move(notches: Int, count: Int): Boolean {
+        if (count == 0) return false
+        val before = entry.selected.coerceIn(0, count - 1)
+        entry.selected = (before + notches).coerceIn(0, count - 1)
+        return entry.selected != before
     }
 
-    private fun turnPlaying(notches: Int) {
+    private fun turnPlaying(notches: Int): Boolean {
         val state = player.state.value
         when (mode) {
-            PlayingMode.Volume -> changeVolume(notches)
+            PlayingMode.Volume -> return changeVolume(notches)
             PlayingMode.Scrub -> player.seekTo(state.positionMs + notches * maxOf(state.durationMs / 60, 1_000))
-            PlayingMode.Shuffle -> player.setShuffle(notches > 0)
+            PlayingMode.Shuffle -> if (state.shuffle != notches > 0) player.setShuffle(notches > 0)
             PlayingMode.Repeat -> player.cycleRepeat()
         }
+        val now = player.state.value
+        return now.positionMs != state.positionMs || now.shuffle != state.shuffle || now.repeat != state.repeat
     }
 
-    private fun changeVolume(notches: Int) = player.setVolume(player.state.value.volume + notches * 0.04f)
+    private fun wind(notches: Int): Boolean {
+        val before = graph.settings.settings.value.studyMinutes
+        graph.changeMinutes(notches * SessionManager.STEP_MINUTES)
+        return graph.settings.settings.value.studyMinutes != before
+    }
+
+    private fun changeVolume(notches: Int): Boolean {
+        if (graph.otherMusic != null) return graph.platform.otherMusic.changeVolume(notches)
+        val before = player.state.value.volume
+        player.setVolume(before + notches * 0.04f)
+        return player.state.value.volume != before
+    }
+
+    private companion object {
+        const val LONG_LIST = 20
+    }
 }

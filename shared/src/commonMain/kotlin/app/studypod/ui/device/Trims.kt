@@ -31,21 +31,27 @@ import kotlin.math.sin
 fun PodTrim(trim: Trim, color: Color, layout: PodLayout, modifier: Modifier = Modifier) {
     if (trim == Trim.None) return
     val scale = LocalPaintScale.current
+    if (LocalPixelLook.current) {
+        Spacer(modifier.coarse { trim(trim, color, layout) })
+        return
+    }
     Spacer(
         modifier.drawWithCache {
-            val image = renderOnce(size, this, scale) {
-                when (trim) {
-                    Trim.None -> Unit
-                    Trim.Pearls -> aroundScreen(layout, 10.5f) { at, _ -> pearl(at, color) }
-                    Trim.Gems -> aroundScreen(layout, 12f) { at, index -> gem(at, color, index) }
-                    Trim.Hearts -> aroundScreen(layout, 15f) { at, index -> heart(at, if (index % 2 == 0) color else lerp(color, Color.White, 0.55f)) }
-                    Trim.Lace -> lace(color)
-                    Trim.Stitch -> stitch(color)
-                }
-            }
+            val image = renderOnce(size, this, scale) { trim(trim, color, layout) }
             onDrawBehind { drawImage(image, dstSize = IntSize(size.width.toInt(), size.height.toInt())) }
         },
     )
+}
+
+private fun DrawScope.trim(trim: Trim, color: Color, layout: PodLayout) {
+    when (trim) {
+        Trim.None -> Unit
+        Trim.Pearls -> aroundScreen(layout, 10.5f) { at, _ -> pearl(at, color) }
+        Trim.Gems -> aroundScreen(layout, 12f) { at, index -> gem(at, color, index) }
+        Trim.Hearts -> aroundScreen(layout, 15f) { at, index -> heart(at, if (index % 2 == 0) color else lerp(color, Color.White, 0.55f)) }
+        Trim.Lace -> lace(color)
+        Trim.Stitch -> stitch(color)
+    }
 }
 
 private fun DrawScope.aroundScreen(layout: PodLayout, spacing: Float, draw: DrawScope.(Offset, Int) -> Unit) {

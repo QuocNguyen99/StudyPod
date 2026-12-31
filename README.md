@@ -4,13 +4,19 @@ Máy nghe nhạc vòng xoay kiểu Y2K kèm hẹn giờ học. Bấm "Bắt đ�
 
 ![Bàn học, phiên học, menu và xưởng trang trí](docs/images/screens.png)
 
-![Năm trong mười bộ phối có sẵn](docs/images/players.png)
+![Năm trong các bộ phối có sẵn](docs/images/players.png)
 
 ## Tính năng
 
 - **Phiên học 15–180 phút.** Hết giờ nhạc nhỏ dần rồi tắt, app tự mở khóa. Muốn dừng sớm phải chờ 10 giây và có thể đổi ý. App bị tắt giữa chừng thì mở lại vẫn tiếp tục phiên cũ.
 - **Khóa app.** iOS dùng Screen Time, Android đưa bạn về máy nghe nhạc khi mở app bị khóa.
-- **4 kiểu máy, 5 chất liệu, 5 màn hình, 10 bộ phối.** Tự pha màu, dán sticker hoặc ảnh của mình, viền, móc khóa, khắc chữ.
+- **Vặn giờ học bằng vòng xoay.** Mỗi nấc là 5 phút. Vòng đèn quanh vành cho biết còn bao nhiêu thời gian.
+- **Nút giữa như nút thật.** Bấm thì lún xuống rồi nảy lên. Vuốt lên xuống từ nút giữa cũng chọn được từng dòng.
+- **Máy pixel.** Bảy bộ vẽ bằng ô vuông lớn như game cũ, có cảnh trên thân máy: phố đêm, đồng cỏ, đáy biển, vũ trụ, vườn đào, đêm mưa.
+- **Nhạc từ app khác.** Nghe Spotify, YouTube Music hay app nào cũng được, StudyPod chỉ hẹn giờ và khóa app. Trên Android, vòng xoay điều khiển luôn app đó.
+- **Cuống vé.** Mỗi phiên học để lại một cuống vé trên bàn học cho tới hết ngày.
+- **4 kiểu máy, 5 chất liệu, 5 màn hình, 17 bộ phối.** Tự pha màu, dán sticker hoặc ảnh của mình, viền, móc khóa, khắc chữ.
+- **Máy tự đổi theo mùa** và theo Tết, Trung thu, Halloween, Giáng sinh, cho tới khi bạn chọn bộ khác.
 - **Nhạc của bạn.** Nhập MP3, M4A, AAC, FLAC, WAV hoặc file zip, sửa tên và ảnh bìa, tạo playlist.
 - **3 âm nền có sẵn** (mưa, sóng biển, ồn trầm) do app tự tạo, không cần bản quyền.
 

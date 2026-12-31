@@ -52,7 +52,7 @@ final class ScreenTimeController: ObservableObject, ScreenTimeBridge {
         AuthorizationCenter.shared.authorizationStatus == .approved
     }
 
-    var selectedCount: Int32 {
+    var pickedCount: Int32 {
         Int32(selection.applicationTokens.count + selection.categoryTokens.count + selection.webDomainTokens.count)
     }
 

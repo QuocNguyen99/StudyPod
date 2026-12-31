@@ -4,13 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.foundation.background
@@ -25,8 +19,11 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import app.studypod.core.AppGraph
+import app.studypod.core.TicketStub
 import app.studypod.core.Track
 import app.studypod.design.Desk
+import app.studypod.design.Occasion
+import app.studypod.design.PixelPresets
 import app.studypod.design.PodTheme
 import app.studypod.design.SkinPresets
 import app.studypod.design.StickerCatalog
@@ -75,13 +72,18 @@ fun main(args: Array<String>) {
         shot("desk-small", 360, 640)
         shot("desk-music", taps = listOf(Offset(200f, 490f)))
         shot("desk-lock", taps = listOf(Offset(200f, 547f)))
-        SkinPresets.forEachIndexed { index, preset ->
+        (SkinPresets + Occasion.entries.map { it.preset } + PixelPresets).forEachIndexed { index, preset ->
             scene(out, "preset-$index", 390, 844) {
                 PodBody(preset.skin, graph.settings::photoPath, Modifier.fillMaxSize()) { SampleLcd(preset.skin.lcd, it) }
             }
         }
         nav.openPod()
         shot("pod-menu")
+        nav.pod.open(Page.Timer)
+        nav.pod.turn(4)
+        shot("pod-timer")
+        shot("pod-timer-small", 360, 640)
+        nav.pod.turn(-4)
         graph.player.playTracks(graph.library.library.value.tracks, 2)
         delay(100)
         nav.pod.open(Page.Menu)
@@ -97,7 +99,7 @@ fun main(args: Array<String>) {
         graph.settings.previewSkin(SkinPresets[4].skin)
         nav.pod.open(Page.NowPlaying)
         shot("pod-brick")
-        graph.settings.previewSkin(SkinPresets[5].skin)
+        graph.settings.previewSkin(Occasion.Summer.preset.skin)
         graph.platform.blocker.select(setOf("TikTok"))
         nav.startStudy()
         delay(300)
@@ -112,6 +114,9 @@ fun main(args: Array<String>) {
         delay(10_500)
         shot("pod-finished")
         graph.session.dismissResult()
+        listOf(25 to true, 45 to true, 12 to false).forEach { (minutes, done) -> graph.studyLog.add(TicketStub(System.currentTimeMillis(), minutes, done)) }
+        nav.open(Screen.Desk)
+        shot("desk-stubs")
         graph.startStudy()
         nav.open(Screen.Desk)
         shot("desk-running")
@@ -128,7 +133,7 @@ fun main(args: Array<String>) {
         lastTabs.forEach { (name, x) -> shot("workshop-$name", taps = listOf(Offset(x, 524f)), swipeTabs = true) }
         shot("workshop-selected", taps = listOf(Offset(110f, 455f)))
         nav.back()
-        scene(out, "stickers", 720, 500) { Stickers() }
+        scene(out, "stickers", 720, 640) { Stickers() }
         scene(out, "icon-1024", 512, 512) { AppIcon() }
         FileSystem.SYSTEM.deleteRecursively(dir)
     }
@@ -185,26 +190,5 @@ private fun Stickers() {
                 }
             }
         }
-    }
-}
-
-/** The picture of the app icon, the same drawing as the Android vector. */
-@Composable
-private fun AppIcon() = Canvas(Modifier.fillMaxSize()) {
-    drawRect(Brush.linearGradient(listOf(Color(0xFF2A7561), Color(0xFF17483C))))
-    // The Android drawing is 108 units wide, of which a launcher shows about the inner 72.
-    val unit = size.width / 72f
-    fun box(x: Float, y: Float, width: Float, height: Float, corner: Float, color: Brush) = drawRoundRect(
-        color, Offset((x - 18) * unit, (y - 18) * unit), Size(width * unit, height * unit), CornerRadius(corner * unit),
-    )
-    val middle = Offset(36 * unit, 45.5f * unit)
-    rotate(8f) {
-        box(38f, 28f, 34f, 56f, 5f, SolidColor(Color.Black.copy(alpha = 0.25f)))
-        box(37f, 25f, 34f, 56f, 5f, Brush.verticalGradient(listOf(Color(0xFFFFC65A), Color(0xFFFF9A2B))))
-        box(41f, 29.5f, 26f, 17f, 1.5f, SolidColor(Color(0xFF17161C)))
-        box(46f, 35f, 10f, 2.4f, 0.4f, SolidColor(Color(0xFFFFD45C)))
-        box(46f, 39.4f, 16f, 2.4f, 0.4f, SolidColor(Color(0xFFFFD45C)))
-        drawCircle(Color(0xFFFBF6E9), 12 * unit, middle)
-        drawCircle(Color(0xFFE0361B), 4.8f * unit, middle)
     }
 }

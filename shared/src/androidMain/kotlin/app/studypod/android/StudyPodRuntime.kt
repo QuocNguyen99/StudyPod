@@ -14,6 +14,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import okio.FileSystem
 import okio.Path.Companion.toOkioPath
+import java.util.TimeZone
 
 /** The objects shared by the activity and the two services. One per process, made on the main thread. */
 class StudyPodRuntime private constructor(context: Context) {
@@ -28,10 +29,12 @@ class StudyPodRuntime private constructor(context: Context) {
             audio = audio,
             inspector = AndroidMediaInspector(),
             blocker = blocker,
-            feedback = AndroidFeedback(context),
+            feedback = AndroidFeedback(context, FileSystem.SYSTEM, context.cacheDir.toOkioPath() / "clicks"),
             filePicker = picker,
             now = System::currentTimeMillis,
+            utcOffset = { TimeZone.getDefault().getOffset(it).toLong() },
             reduceMotion = { !ValueAnimator.areAnimatorsEnabled() },
+            otherMusic = AndroidOtherMusic(context),
         ),
         CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
         Dispatchers.IO,

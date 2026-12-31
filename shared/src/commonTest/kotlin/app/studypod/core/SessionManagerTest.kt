@@ -21,12 +21,13 @@ class SessionManagerTest {
     private val engine = FakeEngine()
     private val blocker = FakeBlocker()
     private lateinit var player: PlayerController
+    private var otherPauses = 0
 
     private fun TestScope.manager(blocker: AppBlocker = this@SessionManagerTest.blocker): SessionManager {
         player = PlayerController(
             engine, library, storage, ROOT / "ambient", { it.name }, backgroundScope, StandardTestDispatcher(testScheduler),
         )
-        return SessionManager(storage, player, blocker, backgroundScope) { currentTime }
+        return SessionManager(storage, player, blocker, backgroundScope, StudyLog(storage), { otherPauses++ }) { currentTime }
     }
 
     private fun SessionManager.startWithMusic(minutes: Int) = start(minutes) { player.playTracks(library.library.value.tracks) }
@@ -112,6 +113,43 @@ class SessionManagerTest {
     }
 
     @Test
+    fun everySessionLeavesAStubExceptOneGivenUpAtOnce() = runTest {
+        val session = manager()
+        session.startWithMusic(25)
+        advanceTimeBy(26 * 60_000L)
+        session.dismissResult()
+        session.startWithMusic(45)
+        advanceTimeBy(10 * 60_000L)
+        session.requestStop()
+        advanceTimeBy(11_000)
+        session.dismissResult()
+        session.startWithMusic(45)
+        session.requestStop()
+        advanceTimeBy(11_000)
+        val stubs = StudyLog(storage).stubs.value
+        assertEquals(listOf(25 to true, 10 to false), stubs.map { it.minutes to it.completed })
+        assertEquals(25 * 60_000L, stubs.first().endedAt)
+    }
+
+    @Test
+    fun aSessionThatEndedWhileClosedKeepsItsOwnTime() = runTest {
+        storage.write("session.json", StudySession.serializer(), StudySession(-2_000_000, -500_000, 25, locked = true))
+        manager().restore()
+        assertEquals(-500_000, StudyLog(storage).stubs.value.single().endedAt)
+    }
+
+    @Test
+    fun theDayOfAStubFollowsTheClockOfTheUser() {
+        val hour = 3_600_000L
+        val saigon = { _: Long -> 7 * hour }
+        // 16:30 and 17:30 UTC are 23:30 and 0:30 in Saigon.
+        val late = TicketStub(16 * hour + hour / 2, 25, true)
+        val early = TicketStub(17 * hour + hour / 2, 25, true)
+        assertEquals(listOf(early), listOf(late, early).onDayOf(20 * hour, saigon))
+        assertEquals(listOf(late, early), listOf(late, early).onDayOf(20 * hour) { 0 })
+    }
+
+    @Test
     fun nothingStaysBlockedWithoutASession() = runTest {
         blocker.blockedUntil = 99
         manager().restore()
@@ -127,5 +165,33 @@ class SessionManagerTest {
         val again = manager()
         again.restore()
         assertEquals(SessionState.Idle, again.state.value)
+    }
+
+    @Test
+    fun anotherAppsMusicIsPausedAtTheEndButNotAfterAnOldSession() = runTest {
+        val session = manager()
+        session.start(15, StudySource.OtherApp("b", "B")) {}
+        advanceTimeBy(5 * 60_000L)
+        assertEquals("b", manager().apply { restore() }.let { assertIs<SessionState.Running>(it.state.value).session.otherMusic?.id }, "kept over a restart")
+        assertEquals(0, otherPauses)
+        advanceTimeBy(11 * 60_000L)
+        assertTrue(otherPauses > 0)
+        assertEquals(false, engine.playing)
+
+        val late = StudySession(0, 1_000, 15, locked = false, otherMusic = StudySource.OtherApp("b"))
+        storage.write("session.json", StudySession.serializer(), late)
+        otherPauses = 0
+        manager().restore()
+        assertEquals(0, otherPauses, "long over")
+    }
+
+    @Test
+    fun nothingIsLockedWhenTheMusicAppIsTheOnlyChosenOne() = runTest {
+        blocker.ids = setOf("b")
+        blocker.selectedCount.value = 1
+        val session = manager()
+        session.start(15, StudySource.OtherApp("b", "B")) {}
+        assertEquals(false, assertIs<SessionState.Running>(session.state.value).session.locked)
+        assertNull(blocker.blockedUntil)
     }
 }
